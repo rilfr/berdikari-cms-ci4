@@ -1,0 +1,35 @@
+# Disable directory browsing
+Options -Indexes
+
+# ----------------------------------------------------------------------
+# Rewrite engine
+# ----------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # If you installed CodeIgniter in a subfolder, add the subfolder path here.
+    # Example: /my_project/public  ->  RewriteBase /my_project/public/
+    # RewriteBase /
+
+    # Block access to hidden files and directories
+    RewriteCond %{SCRIPT_FILENAME} -d [OR]
+    RewriteCond %{SCRIPT_FILENAME} -f
+    RewriteRule "(^|/)\." - [F]
+
+    # Redirect requests to the public folder to index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # If mod_rewrite is not available, all requests will be handled by index.php
+    ErrorDocument 404 index.php
+</IfModule>
+
+# Ensure that PHP files in the uploads folder cannot be executed
+<FilesMatch "\.php$">
+    <If "reqenv('REDIRECT_STATUS') == ''">
+        Require all denied
+    </If>
+</FilesMatch>
